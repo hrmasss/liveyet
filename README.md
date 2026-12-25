@@ -1,0 +1,129 @@
+# liveyet
+
+Is this pull request really running in production?
+
+A green pull request is not a shipped change. liveyet walks the four steps in between and
+prints one line for each.
+
+| Step | Passes when | Catches |
+|---|---|---|
+| merged | the pull request is merged into the default branch | a green pull request that was never merged |
+| built | a build ran on the merge commit itself and succeeded | a build cancelled by the next merge |
+| deploy recorded | the last successful deploy shipped a commit that contains it | a merge that nothing has deployed |
+| live | the running service reports a commit that contains it | a service still on an old commit |
+
+Each step reads GitHub or the running service. None of them reads a report somebody wrote.
+
+## Why four steps and not one
+
+The last step looks like it would be enough. It is not, because of one case.
+
+Two pull requests merge close together. The second merge cancels the first one's build.
+The deploy that follows is green. The service reports the newer commit, and the newer
+commit contains the first one. Every later step passes. But no build ever ran on the first
+merge commit. If your deploy reuses the last image that was built, the service now runs
+code that does not have the first change in it, and nothing says so.
+
+Only the second step sees this. It asks about that commit's own build, not the latest one.
+
+## Use
+
+It needs Python 3.12 or newer and [uv](https://docs.astral.sh/uv/). It is not on PyPI.
+
+```sh
+git clone https://github.com/hrmasss/liveyet
+cd liveyet
+uv sync
+export GITHUB_TOKEN=$(gh auth token)
+uv run liveyet 123 https://app.example/version --repo you/app
+```
+
+The two arguments are a pull request number and an address on your service.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--repo` | `$GITHUB_REPOSITORY` | the repository, as `owner/name` |
+| `--build` | `build.yml` | file name of the workflow that builds |
+| `--deploy` | `deploy.yml` | file name of the workflow that deploys |
+
+GitHub Actions sets `GITHUB_REPOSITORY` for you
+([source](https://docs.github.com/en/actions/reference/workflows-and-actions/variables)).
+The token is read from `GITHUB_TOKEN`, then `GH_TOKEN`. It must be able to read the
+repository's pull requests and Actions runs.
+
+### What the service has to do
+
+Answer one GET with the commit it runs. Plain text and JSON both work:
+
+```
+010e055
+```
+
+```json
+{"version": "1.4.2", "commit": "010e0554c1f8a9d2b7e63f0a5d4c3b2a19087f6e"}
+```
+
+liveyet looks for things in the answer that look like a commit hash, 7 to 40 hex
+characters. It asks GitHub about the first five and uses the first one that is a commit in
+the repository. So a date or a request id in the answer does no harm.
+
+### Exit code
+
+| Code | Meaning |
+|---|---|
+| 0 | all four steps pass |
+| 1 | at least one step failed |
+| 2 | no step failed, but at least one could not be decided |
+
+A step that cannot be decided prints `?`. A build that is still running has not failed. A
+service that does not answer has not been shown to run old code. Bad arguments, a missing
+token and a GitHub error also exit with 2.
+
+The exit code is the point. Put the command last in a CI job, or make it the last thing a
+coding agent must pass before it says the work is done.
+
+## Limits
+
+- GitHub only. The build and the deploy must each be a GitHub Actions workflow.
+- A token is always needed, on public repositories too. The pull request is read through
+  GitHub's GraphQL API, and that API takes no anonymous calls.
+- `built` wants a successful run on the merge commit itself. If your pipeline builds
+  everything from the newest commit, a later build covers an earlier cancelled one, and
+  this step is stricter than you need.
+- `deploy recorded` shows that the deploy workflow went green on a commit. That is what
+  the deployer said, not what runs. Only `live` asks the service.
+- `live` trusts what the service says about itself. A service that reads its commit from a
+  setting written at deploy time can report a new commit on an old image.
+- It reads the last 20 runs of each workflow and no further back.
+- One pull request and one address per call.
+- It talks to `api.github.com`. GitHub Enterprise Server is not supported.
+
+I wrote this for my own use. I do not know of anyone else who needs it.
+
+## Where it comes from
+
+The checks and their tests are lifted from the ship check in
+[Fleet](https://github.com/hrmasss/fleet), a dispatch queue for coding agent sessions.
+Fleet's version also reads session files and containers over SSH. Those parts are left out
+here on purpose.
+
+## Working on it
+
+```sh
+uv sync
+uv run pytest -q
+uv run ruff check .
+uv run ruff format --check .
+```
+
+| File | What is in it |
+|---|---|
+| `src/liveyet/checks.py` | the four steps and the exit code, no network |
+| `src/liveyet/probe.py` | the calls to GitHub and the one GET to the service |
+| `src/liveyet/cli.py` | arguments in, four lines out |
+| `tests/test_checks.py` | the steps against a fake world |
+| `tests/test_probe.py` | how GitHub's answers are read |
+
+## Licence
+
+MIT. See `LICENSE`.
