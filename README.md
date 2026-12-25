@@ -130,7 +130,8 @@ coding agent must pass before it says the work is done.
 
 - GitHub only. The build and the deploy must each be a GitHub Actions workflow.
 - A token is always needed, on public repositories too. The pull request is read through
-  GitHub's GraphQL API, and that API takes no anonymous calls.
+  GitHub's GraphQL API, and that API takes no anonymous calls
+  ([source](https://docs.github.com/en/graphql/guides/forming-calls-with-graphql#authenticating-with-graphql)).
 - `built` wants a successful run on the merge commit itself. If your pipeline builds
   everything from the newest commit, a later build covers an earlier cancelled one, and
   this step is stricter than you need.
