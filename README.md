@@ -100,6 +100,20 @@ coding agent must pass before it says the work is done.
 
 I wrote this for my own use. I do not know of anyone else who needs it.
 
+## What already exists
+
+- GitHub's [Deployments API](https://docs.github.com/en/rest/deployments/deployments)
+  records what the deployer reported. It does not ask the service what it runs.
+- [Kosli](https://www.kosli.com) is a commercial product and has to be wired into the
+  pipeline.
+- [Argo CD](https://argo-cd.readthedocs.io) and [Flux](https://fluxcd.io) compare what
+  runs with what git says, for Kubernetes only.
+- [whatsdeployed](https://github.com/peterbe/whatsdeployed) is a web app that shows which
+  commits are on which environment.
+
+I found nothing that walks all four steps, or that flags a cancelled build behind a later
+green deploy. That is the one thing this tool adds.
+
 ## Where it comes from
 
 The checks and their tests are lifted from the ship check in
