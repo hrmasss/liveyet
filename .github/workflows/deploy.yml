@@ -1,0 +1,15 @@
+name: deploy
+
+# A stand-in. It ships nothing. It exists so this repo has deploy runs for the saved runs
+# in evidence/ to read. Started by hand, never by a push.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "stand-in deploy of $GITHUB_SHA"
