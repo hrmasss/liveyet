@@ -1,0 +1,21 @@
+$ liveyet 1 http://127.0.0.1:41100/version --repo hrmasss/liveyet
+merged          pass  #1 merged into main as 6e18925
+built           pass  build.yml succeeded on 6e18925
+deploy recorded pass  deploy.yml deployed 7b24b90, which contains 6e18925
+live            pass  service reports 7b24b90, which contains 6e18925
+exit code 0
+
+$ liveyet 2 http://127.0.0.1:41100/version --repo hrmasss/liveyet
+merged          pass  #2 merged into main as 9a2e7e9
+built           FAIL  build.yml on 9a2e7e9 was cancelled, no successful build
+deploy recorded pass  deploy.yml deployed 7b24b90, which contains 9a2e7e9
+live            pass  service reports 7b24b90, which contains 9a2e7e9
+exit code 1
+
+$ liveyet 3 http://127.0.0.1:41100/old --repo hrmasss/liveyet
+merged          pass  #3 merged into main as 7b24b90
+built           pass  build.yml succeeded on 7b24b90
+deploy recorded pass  deploy.yml deployed 7b24b90, which contains 7b24b90
+live            FAIL  service reports 6e18925, without 7b24b90
+exit code 1
+

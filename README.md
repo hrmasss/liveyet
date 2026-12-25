@@ -18,13 +18,57 @@ Each step reads GitHub or the running service. None of them reads a report someb
 
 The last step looks like it would be enough. It is not, because of one case.
 
-Two pull requests merge close together. The second merge cancels the first one's build.
-The deploy that follows is green. The service reports the newer commit, and the newer
-commit contains the first one. Every later step passes. But no build ever ran on the first
-merge commit. If your deploy reuses the last image that was built, the service now runs
-code that does not have the first change in it, and nothing says so.
+A merge lands and its build starts. A second merge lands and cancels that build. A deploy
+goes green afterwards. The service reports the newer commit, and the newer commit contains
+the first one. Steps one, three and four all pass. But no build ever ran on the first merge
+commit.
 
-Only the second step sees this. It asks about that commit's own build, not the latest one.
+Whether that matters depends on the pipeline. If every build makes a whole image from the
+newest commit, the later build covers the earlier one. If the deploy tags forward whatever
+image was built last, production runs old code under a new tag and nothing says so. That
+happened in the project this tool comes from.
+
+Only the second step sees it. It asks about that commit's own build, not the latest one.
+
+## Real runs
+
+These ran against this repository's own pull requests on 2026-12-25. The full output is in
+`evidence/runs.txt`.
+
+Pull request 1 shipped:
+
+```
+$ liveyet 1 http://127.0.0.1:41100/version --repo hrmasss/liveyet
+merged          pass  #1 merged into main as 6e18925
+built           pass  build.yml succeeded on 6e18925
+deploy recorded pass  deploy.yml deployed 7b24b90, which contains 6e18925
+live            pass  service reports 7b24b90, which contains 6e18925
+exit code 0
+```
+
+Pull request 2 was merged a moment before pull request 3, and that merge cancelled its
+build. The deploy after it was green:
+
+```
+$ liveyet 2 http://127.0.0.1:41100/version --repo hrmasss/liveyet
+merged          pass  #2 merged into main as 9a2e7e9
+built           FAIL  build.yml on 9a2e7e9 was cancelled, no successful build
+deploy recorded pass  deploy.yml deployed 7b24b90, which contains 9a2e7e9
+live            pass  service reports 7b24b90, which contains 9a2e7e9
+exit code 1
+```
+
+To repeat them, with `uv` and a logged-in `gh`:
+
+```sh
+./evidence/repeat.sh
+```
+
+What these runs do not show: the pull requests, builds and deploy runs are real, but the
+deploy workflow here is a stand-in that ships nothing, and the service is a local web
+server that answers with the commit of the last deploy run. liveyet has not been run
+against a hosted service. This repository's build makes everything from the newest commit,
+so the cancelled build in the second run did no harm here. The run shows that it is caught.
 
 ## Use
 
