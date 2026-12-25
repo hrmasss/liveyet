@@ -11,9 +11,9 @@ import pytest
 
 from liveyet.checks import BUILT, DEPLOYED, LIVE, MERGED, PullRequest, Run, check, exit_code
 
-MERGE = "010e055" + "a" * 33
-NEWER = "e6dd00a" + "b" * 33
-OLDER = "789c359" + "c" * 33
+MERGE = "9a2e7e910eff88f2974909a581f0ef1e336be633"
+NEWER = "7b24b9050dc5290935db2ce7a82d5261461e8682"
+OLDER = "6e18925ef86067e3afd99994d46c0b7064883f76"
 URL = "https://app.example/version"
 
 
@@ -59,7 +59,7 @@ class FakeProbe:
 
 
 def run(**world):
-    checks = check(524, URL, "build.yml", "deploy.yml", FakeProbe(**world))
+    checks = check(2, URL, "build.yml", "deploy.yml", FakeProbe(**world))
     return {c.name: c for c in checks}, exit_code(checks)
 
 
@@ -163,7 +163,7 @@ def test_a_service_that_does_not_answer_is_unknown_not_behind():
 
 
 def test_a_reported_commit_github_does_not_know_is_unknown_not_behind():
-    steps, code = run(body="sha-ffffff9")
+    steps, code = run(body="sha-0000000")
     assert steps[LIVE].ok is None
     assert code == 2
 

@@ -100,11 +100,11 @@ repository's pull requests and Actions runs.
 Answer one GET with the commit it runs. Plain text and JSON both work:
 
 ```
-010e055
+7b24b90
 ```
 
 ```json
-{"version": "1.4.2", "commit": "010e0554c1f8a9d2b7e63f0a5d4c3b2a19087f6e"}
+{"version": "1.4.2", "commit": "7b24b9050dc5290935db2ce7a82d5261461e8682"}
 ```
 
 liveyet looks for things in the answer that look like a commit hash, 7 to 40 hex

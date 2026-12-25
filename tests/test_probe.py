@@ -21,14 +21,14 @@ def test_a_merged_pull_request(monkeypatch):
                 "pullRequest": {
                     "state": "MERGED",
                     "baseRefName": "main",
-                    "mergeCommit": {"oid": "f4be05a83be770c8c9781088508275170396b411"},
+                    "mergeCommit": {"oid": "9a2e7e910eff88f2974909a581f0ef1e336be633"},
                 },
             }
         }
     }
     pr = probe_answering(monkeypatch, reply).pull_request(7)
     assert (pr.state, pr.base, pr.default_branch) == ("MERGED", "main", "main")
-    assert pr.merge_commit == "f4be05a83be770c8c9781088508275170396b411"
+    assert pr.merge_commit == "9a2e7e910eff88f2974909a581f0ef1e336be633"
 
 
 def test_an_open_pull_request_has_no_merge_commit(monkeypatch):

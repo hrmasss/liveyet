@@ -20,7 +20,7 @@ from typing import Protocol
 
 MERGED, BUILT, DEPLOYED, LIVE = "merged", "built", "deploy recorded", "live"
 
-# What a commit hash looks like in a service's answer: "010e055", "sha-010e055", or the
+# What a commit hash looks like in a service's answer: "7b24b90", "sha-7b24b90", or the
 # full 40 characters. Other things look like this too (a date, a request id), so `live`
 # asks GitHub about each candidate and uses the first one that is a commit.
 HASH = re.compile(r"\b[0-9a-f]{7,40}\b")
